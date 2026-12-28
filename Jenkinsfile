@@ -22,6 +22,7 @@ pipeline {
                         -Dsonar.projectKey=proshop-mern \
                         -Dsonar.sources=. \
                         -Dsonar.exclusions=**/node_modules/**,**/frontend/build/**
+                        -Dsonar.login=$SONAR_AUTH_TOKEN
                     '''
                 }
             }
