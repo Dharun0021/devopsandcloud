@@ -1,0 +1,18 @@
+# Stage 1: Install production dependencies only
+FROM node:20-alpine AS builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+
+# Stage 2: Clean runtime image
+FROM node:20-alpine
+WORKDIR /app
+ENV NODE_ENV=production
+
+COPY --from=builder /app/node_modules ./node_modules
+COPY package*.json ./
+COPY backend ./backend
+COPY uploads ./uploads
+
+EXPOSE 5000
+CMD ["node", "backend/server.js"]

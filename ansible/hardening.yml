@@ -1,0 +1,64 @@
+---
+- name: Harden Ubuntu CI/CD Server
+  hosts: cicd_server
+  become: yes
+
+  tasks:
+    # 1. Update all packages
+    - name: Update apt cache and upgrade packages
+      apt:
+        update_cache: yes
+        upgrade: dist
+
+    # 2. Install UFW & Fail2Ban
+    - name: Install ufw and fail2ban
+      apt:
+        name:
+          - ufw
+          - fail2ban
+        state: present
+
+    # 3. Configure UFW Firewall Rules
+    - name: Allow SSH (22)
+      ufw:
+        rule: allow
+        port: "22"
+        proto: tcp
+
+    - name: Allow Jenkins (8080)
+      ufw:
+        rule: allow
+        port: "8080"
+        proto: tcp
+
+    - name: Allow SonarQube (9000)
+      ufw:
+        rule: allow
+        port: "9000"
+        proto: tcp
+
+    - name: Enable UFW firewall
+      ufw:
+        state: enabled
+        policy: deny
+
+    # 4. Disable Root SSH Login
+    - name: Disable root login via SSH
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: "^#?PermitRootLogin"
+        line: "PermitRootLogin no"
+      notify: Restart SSH
+
+    # 5. Start & enable Fail2Ban
+    - name: Ensure fail2ban is running and enabled
+      service:
+        name: fail2ban
+        state: started
+        enabled: yes
+
+  handlers:
+    - name: Restart SSH
+      service:
+        name: ssh
+        state: restarted
