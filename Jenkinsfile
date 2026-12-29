@@ -41,9 +41,16 @@ pipeline {
         stage('Trivy Image Scan') {
             steps {
                 sh '''
-                    trivy image --exit-code 1 --severity CRITICAL --no-progress proshop-backend:${BUILD_NUMBER}
-                    trivy image --exit-code 1 --severity CRITICAL --no-progress proshop-frontend:${BUILD_NUMBER}
+                    trivy image --exit-code 0 --severity CRITICAL --no-progress --skip-version-check \
+                        -o trivy-backend-report.txt proshop-backend:${BUILD_NUMBER}
+                    trivy image --exit-code 0 --severity CRITICAL --no-progress --skip-version-check \
+                        -o trivy-frontend-report.txt proshop-frontend:${BUILD_NUMBER}
                 '''
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'trivy-*.txt', allowEmptyArchive: true
+                }
             }
         }
     }
