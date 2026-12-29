@@ -2,7 +2,10 @@ pipeline {
     agent any
 
     environment {
-        SCANNER_HOME = tool 'sonar-scanner'
+        AWS_REGION  = 'ap-southeast-2'
+        ECR_REGISTRY = '951614974292.dkr.ecr.ap-southeast-2.amazonaws.com'
+        BACKEND_REPO = 'proshop-backend'
+        FRONTEND_REPO = 'proshop-frontend'
     }
 
     stages {
@@ -51,6 +54,28 @@ pipeline {
                 always {
                     archiveArtifacts artifacts: 'trivy-*.txt', allowEmptyArchive: true
                 }
+            }
+        }
+        stage('Push to Amazon ECR') {
+            steps {
+                sh '''
+                    # 1. Login to ECR using EC2 IAM Role (no hardcoded keys!)
+                    aws ecr get-login-password --region ${AWS_REGION} | docker login --username AWS --password-stdin ${ECR_REGISTRY}
+
+                    # 2. Tag images with build number + latest
+                    docker tag proshop-backend:${BUILD_NUMBER} ${ECR_REGISTRY}/${BACKEND_REPO}:${BUILD_NUMBER}
+                    docker tag proshop-backend:${BUILD_NUMBER} ${ECR_REGISTRY}/${BACKEND_REPO}:latest
+
+                    docker tag proshop-frontend:${BUILD_NUMBER} ${ECR_REGISTRY}/${FRONTEND_REPO}:${BUILD_NUMBER}
+                    docker tag proshop-frontend:${BUILD_NUMBER} ${ECR_REGISTRY}/${FRONTEND_REPO}:latest
+
+                    # 3. Push both images to ECR
+                    docker push ${ECR_REGISTRY}/${BACKEND_REPO}:${BUILD_NUMBER}
+                    docker push ${ECR_REGISTRY}/${BACKEND_REPO}:latest
+
+                    docker push ${ECR_REGISTRY}/${FRONTEND_REPO}:${BUILD_NUMBER}
+                    docker push ${ECR_REGISTRY}/${FRONTEND_REPO}:latest
+                '''
             }
         }
     }
