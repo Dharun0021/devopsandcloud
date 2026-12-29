@@ -32,8 +32,8 @@ pipeline {
         stage('Docker Build') {
             steps {
                 sh '''
-                    docker build -t proshop-backend:${BUILD_NUMBER} -f Dockerfile.backend .
-                    docker build -t proshop-frontend:${BUILD_NUMBER} -f frontend/Dockerfile ./frontend
+                    docker build -t proshop-backend:$BUILD_NUMBER -f backend/Dockerfile.backend .
+                    docker build -t proshop-frontend:$BUILD_NUMBER -f frontend/Dockerfile ./frontend
                     docker images | grep proshop
                 '''
             }
