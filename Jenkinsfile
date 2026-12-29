@@ -38,5 +38,13 @@ pipeline {
                 '''
             }
         }
+        stage('Trivy Image Scan') {
+            steps {
+                sh '''
+                    trivy image --exit-code 1 --severity CRITICAL --no-progress proshop-backend:${BUILD_NUMBER}
+                    trivy image --exit-code 1 --severity CRITICAL --no-progress proshop-frontend:${BUILD_NUMBER}
+                '''
+            }
+        }
     }
 }
