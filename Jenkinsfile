@@ -2,6 +2,7 @@ pipeline {
     agent any
 
     environment {
+        SCANNER_HOME  = tool 'sonar-scanner'
         AWS_REGION  = 'ap-southeast-2'
         ECR_REGISTRY = '951614974292.dkr.ecr.ap-southeast-2.amazonaws.com'
         BACKEND_REPO = 'proshop-backend'
