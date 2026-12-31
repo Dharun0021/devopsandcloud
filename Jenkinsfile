@@ -33,6 +33,7 @@ pipeline {
                 }
             }
         }
+
         stage('Docker Build') {
             steps {
                 sh '''
@@ -42,19 +43,23 @@ pipeline {
                 '''
             }
         }
+
         stage('Trivy IaC Scan (Terraform & Helm)') {
             steps {
                 sh '''
-                    trivy config --exit-code 0 --severity HIGH,CRITICAL --no-progress \
-                        -o trivy-iac-report.txt ./terraform ./proshop
+                    trivy config --exit-code 0 --severity HIGH,CRITICAL -q \
+                        -o trivy-terraform-report.txt ./terraform
+                    trivy config --exit-code 0 --severity HIGH,CRITICAL -q \
+                        -o trivy-helm-report.txt ./proshop
                 '''
             }
             post {
                 always {
-                    archiveArtifacts artifacts: 'trivy-iac-report.txt', allowEmptyArchive: true
+                    archiveArtifacts artifacts: 'trivy-terraform-report.txt,trivy-helm-report.txt', allowEmptyArchive: true
                 }
             }
         }
+
         stage('Terraform Validate & Plan') {
             steps {
                 dir('terraform') {
@@ -66,7 +71,7 @@ pipeline {
                 }
             }
         }
-        
+
         stage('Trivy Image Scan') {
             steps {
                 sh '''
@@ -82,6 +87,7 @@ pipeline {
                 }
             }
         }
+
         stage('Push to Amazon ECR') {
             steps {
                 sh '''
@@ -104,6 +110,7 @@ pipeline {
                 '''
             }
         }
+
         stage('Helm Lint & Template') {
             steps {
                 sh '''
