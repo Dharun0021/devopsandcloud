@@ -79,5 +79,13 @@ pipeline {
                 '''
             }
         }
+        stage('Helm Lint & Template') {
+            steps {
+                sh '''
+                    helm lint helm/proshop
+                    helm template proshop helm/proshop --set backend.image.tag=${BUILD_NUMBER} --set frontend.image.tag=${BUILD_NUMBER}
+                '''
+            }
+        }
     }
 }
