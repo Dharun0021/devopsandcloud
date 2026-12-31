@@ -42,6 +42,31 @@ pipeline {
                 '''
             }
         }
+        stage('Trivy IaC Scan (Terraform & Helm)') {
+            steps {
+                sh '''
+                    trivy config --exit-code 0 --severity HIGH,CRITICAL --no-progress \
+                        -o trivy-iac-report.txt ./terraform ./proshop
+                '''
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'trivy-iac-report.txt', allowEmptyArchive: true
+                }
+            }
+        }
+        stage('Terraform Validate & Plan') {
+            steps {
+                dir('terraform') {
+                    sh '''
+                        terraform init -input=false
+                        terraform validate
+                        terraform plan -out=tfplan
+                    '''
+                }
+            }
+        }
+        
         stage('Trivy Image Scan') {
             steps {
                 sh '''
