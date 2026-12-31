@@ -20,3 +20,6 @@ spec:
           imagePullPolicy: {{ .Values.backend.image.pullPolicy }}
           ports:
             - containerPort: {{ .Values.backend.service.port }}
+          envFrom:
+            - secretRef:
+                name: proshop-secret

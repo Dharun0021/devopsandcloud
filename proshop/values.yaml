@@ -1,21 +1,23 @@
 backend:
+  image:
+    pullPolicy: IfNotPresent
+    repository: 951614974292.dkr.ecr.ap-southeast-2.amazonaws.com/proshop-backend
+    tag: '13'
   name: proshop-backend
   replicaCount: 1
-  image:
-    repository: 951614974292.dkr.ecr.ap-southeast-2.amazonaws.com/proshop-backend
-    tag: "13"
-    pullPolicy: IfNotPresent
   service:
-    type: ClusterIP
     port: 5000
-
+    type: ClusterIP
 frontend:
+  image:
+    pullPolicy: IfNotPresent
+    repository: 951614974292.dkr.ecr.ap-southeast-2.amazonaws.com/proshop-frontend
+    tag: '13'
   name: proshop-frontend
   replicaCount: 1
-  image:
-    repository: 951614974292.dkr.ecr.ap-southeast-2.amazonaws.com/proshop-frontend
-    tag: "13"
-    pullPolicy: IfNotPresent
   service:
-    type: ClusterIP
     port: 80
+    type: ClusterIP
+secrets:
+  jwtSecret: dummy-jwt-secret-12345
+  mongoUri: mongodb+srv://dummy:dummy@cluster0.mongodb.net/proshop?retryWrites=true&w=majority
