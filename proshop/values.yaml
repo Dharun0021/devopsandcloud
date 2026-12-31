@@ -1,0 +1,21 @@
+backend:
+  name: proshop-backend
+  replicaCount: 1
+  image:
+    repository: 951614974292.dkr.ecr.ap-southeast-2.amazonaws.com/proshop-backend
+    tag: "13"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 5000
+
+frontend:
+  name: proshop-frontend
+  replicaCount: 1
+  image:
+    repository: 951614974292.dkr.ecr.ap-southeast-2.amazonaws.com/proshop-frontend
+    tag: "13"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
