@@ -20,4 +20,4 @@ frontend:
     type: ClusterIP
 secrets:
   jwtSecret: dummy-jwt-secret-12345
-  mongoUri: mongodb+srv://dummy:dummy@cluster0.mongodb.net/proshop?retryWrites=true&w=majority
+  mongoUri: mongodb+srv://dharunk026_db_user:8cQph53f800zEfvU@cluster0.oax7ivg.mongodb.net/proshop?retryWrites=true&w=majority
