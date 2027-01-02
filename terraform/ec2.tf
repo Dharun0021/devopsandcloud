@@ -27,6 +27,12 @@ resource "aws_instance" "cicd_server" {
     Name    = "proshop-cicd-server"
     Project = "proshop"
   }
+
+  # Production Safety Rules: Pudhu AMI vandhaalum server replace aagaadhu, accidental delete-um block aagum
+  lifecycle {
+    ignore_changes  = [ami]
+    prevent_destroy = true
+  }
 }
 
 # Output Public IP (easy-ah copy panna)
