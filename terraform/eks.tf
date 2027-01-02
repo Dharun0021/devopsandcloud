@@ -8,8 +8,8 @@ module "eks" {
   cluster_endpoint_public_access = true
 
   # Un existing proshop-vpc & private subnets reference
-  vpc_id     = aws_vpc.proshop_vpc.id       # Un vpc.tf resource name-ku etha maathiri maathu
-  subnet_ids = [aws_subnet.private_1.id, aws_subnet.private_2.id] # Un private subnet names
+  vpc_id     = aws_vpc.main.id
+  subnet_ids = [aws_subnet.private_1.id, aws_subnet.private_2.id]
 
   # Managed Node Group
   eks_managed_node_groups = {
